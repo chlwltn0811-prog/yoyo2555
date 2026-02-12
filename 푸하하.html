@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>❤️ 발렌타인 초콜릿 복권 ❤️</title>
+    <style>
+        body {
+            background-color: #ffebee;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Apple SD Gothic Neo', sans-serif;
+        }
+        h1 { color: #d32f2f; margin-bottom: 20px; }
+        .lottery-container {
+            position: relative;
+            width: 300px;
+            height: 150px;
+            user-select: none;
+        }
+        /* 당첨 내용이 적힌 뒷면 */
+        .prize-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            border: 3px dashed #ff8a80;
+            font-size: 20px;
+            font-weight: bold;
+            color: #c62828;
+            text-align: center;
+        }
+        /* 긁어낼 앞면 (Canvas) */
+        #scratch-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: crosshair;
+            border-radius: 15px;
+            touch-action: none;
+        }
+        .desc { margin-top: 20px; color: #880e4f; font-size: 14px; }
+        button {
+            margin-top: 25px;
+            padding: 10px 20px;
+            background-color: #ff5252;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover { background-color: #ff1744; }
+    </style>
+</head>
+<body>
+
+    <h1>💝 Valentine's Lottery 💝</h1>
+    
+    <div class="lottery-container">
+        <div class="prize-layer">
+            <span id="prize-text">축하해! 🍫<br>달콤한 키스 1회</span>
+        </div>
+        <canvas id="scratch-canvas" width="300" height="150"></canvas>
+    </div>
+
+    <p class="desc">마우스나 손가락으로 은색 부분을 긁어보세요!</p>
+    <button onclick="resetLottery()">다시 만들기</button>
+
+    <script>
+        const canvas = document.getElementById('scratch-canvas');
+        const ctx = canvas.getContext('2d');
+        const prizeText = document.getElementById('prize-text');
+        
+        // 당첨 문구 리스트
+        const prizes = [
+            "오늘 메뉴 결정권 👑",
+            "달콤한 초콜릿 키스 1회 😘",
+            "소원권 1매 (거절 불가!) ✨",
+            "전신 마사지 10분 💆",
+            "나랑 평생 함께하기 ❤️",
+            "선물 뽑기 게임 참여권 🧼"
+        ];
+
+        let isDrawing = false;
+
+        function init() {
+            // 랜덤 당첨 문구 설정
+            prizeText.innerHTML = prizes[Math.floor(Math.random() * prizes.length)];
+
+            // 복권 덮개 그리기 (은색)
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.fillStyle = '#C0C0C0'; // 은색
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // "긁어보세요" 텍스트 넣기
+            ctx.fillStyle = '#757575';
+            ctx.font = '20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('SCRATCH HERE!', canvas.width/2, canvas.height/2 + 7);
+        }
+
+        function scratch(e) {
+            if (!isDrawing) return;
+            
+            // 터치/마우스 좌표 계산
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+            // 투명하게 깎아내기
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.beginPath();
+            ctx.arc(x, y, 15, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        canvas.addEventListener('mousedown', () => isDrawing = true);
+        canvas.addEventListener('mouseup', () => isDrawing = false);
+        canvas.addEventListener('mousemove', scratch);
+        
+        canvas.addEventListener('touchstart', (e) => { isDrawing = true; e.preventDefault(); });
+        canvas.addEventListener('touchend', () => isDrawing = false);
+        canvas.addEventListener('touchmove', (e) => { scratch(e); e.preventDefault(); });
+
+        function resetLottery() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            init();
+        }
+
+        init();
+    </script>
+</body>
+</html>
